@@ -62,8 +62,6 @@ See [source/BUILD.txt](source/BUILD.txt). It needs your own ROM. Code made from 
 - **Final Fantasy (NES)** ⬅ this repo
 - [Sonic The Hedgehog (Genesis)](https://github.com/MercuryUwU/sonic-the-hedgehog-3ds)
 - [Sonic The Hedgehog 2 (Genesis)](https://github.com/MercuryUwU/sonic-the-hedgehog-2-3ds)
-- [Metroid Zero Mission (GBA)](https://github.com/MercuryUwU/metroid-zero-mission-3ds)
-- [Metroid Fusion (GBA)](https://github.com/MercuryUwU/metroid-fusion-3ds)
 - [Digimon Rumble Arena (PS1)](https://github.com/MercuryUwU/digimon-rumble-arena-3ds)
 
 ## Credits and licenses
