@@ -5,6 +5,7 @@
 The NES game, recompiled to run directly on the New 3DS. It is not an emulator. 
 
 ![cover](images/cover.png)
+![bottom screen](images/bottom-screen.png)
 
 ## Support
 
