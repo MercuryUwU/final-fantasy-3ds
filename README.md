@@ -1,6 +1,6 @@
 # Final Fantasy for 3DS
 
-> **Version 0.5.** Tested on a New 3DS.
+> **Version 1.0.** Tested on a New 3DS.
 
 The NES game, recompiled to run directly on the New 3DS. It is not an emulator. 
 
@@ -12,7 +12,7 @@ Donations are very much appreciated, but never required: ☕ [ko-fi.com/mercuryu
 
 ## Download
 
-- [Download 0.5 (.zip)](downloads/FinalFantasy-3DS-v0.5.zip): `.cia` for FBI and `.3dsx` for the Homebrew Launcher.
+- [Download 1.0 (.zip)](downloads/FinalFantasy-3DS-v1.0.zip): `.cia` for FBI and `.3dsx` for the Homebrew Launcher.
 
 **No ROM is included.** You need your own copy: Final Fantasy (USA) for the NES, 256 KB, sha1 without the 16-byte header `c9cfbf5455085e198dce039298b083cd6fc88bce`.
 
@@ -23,8 +23,9 @@ Your New 3DS, New 3DS XL or New 2DS XL needs custom firmware (Luma3DS).
 2. Put your ROM (any file name) in `/3ds/FinalFantasy/` on the SD card.
 3. Install `FinalFantasy.cia` with FBI, or start `FinalFantasy.3dsx` from the Homebrew Launcher.
 
-## New in 0.5
+## New in 1.0
 
+- First full release: the same build as 0.5, with a new version number.
 - The bottom screen always opens on the Map.
 - Since 0.4: touch pages Map (where to go next, stairs, chests), Party, Items and Save.
 - Since 0.3: speed 1x to 4x on X. The music keeps its normal speed.

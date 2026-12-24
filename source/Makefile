@@ -5,7 +5,7 @@ export DEVKITARM ?= $(DEVKITPRO)/devkitARM
 FF1 ?= ../ff1-recomp
 MAKEROM ?= makerom
 BANNERTOOL ?= bannertool
-VERSION := v0.5
+VERSION := v1.0
 # In save states, with the hash of the game code (game.o): slots load in any version whose
 # game code is the same.  Change it only when old slots must stop loading anyway.
 STATE_ID := v0.1
