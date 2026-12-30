@@ -11,11 +11,12 @@ typedef uint16_t u16;
 extern u16* bfb;
 static inline u16 rgb(int r, int g, int b) { return (u16)((r >> 3) << 11 | (g >> 2) << 5 | b >> 3); }
 static inline void bpix(int x, int y, u16 c) { if ((unsigned)x < 320 && (unsigned)y < 240) bfb[x * 240 + 239 - y] = c; }
-/* the colours: the navy and orange of the SNES RPG ports */
+/* the colours: everything is a shade of navy; what is chosen or on is a lighter one */
+#define BTN       44, 54, 104           /* a button, as r, g, b for button() */
+#define BTN_ON    92, 116, 196
 #define COL_BACK  rgb(12, 16, 40)
 #define COL_BOX   rgb(20, 26, 62)
 #define COL_EDGE  rgb(92, 104, 150)
-#define COL_GOLD  rgb(214, 168, 40)
 #define COL_NEXT  rgb(16, 24, 56)
 #define COL_NOBAR rgb(50, 54, 78)
 void fill(int x, int y, int w, int h, u16 c);

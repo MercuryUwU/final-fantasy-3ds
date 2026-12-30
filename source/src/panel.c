@@ -18,7 +18,6 @@
 
 extern GameContext ff_ctx;
 #define G (&ff_ctx)
-#define ORANGE rgb(255, 170, 80)
 #define HAS(i) (G->save.items[i] != 0)
 #define EVENT(o) (G->save.game_flags[o] & 2)
 enum { IT_CROWN = 2, IT_ADAMANT = 7, IT_TAIL = 13, IT_CANOE = 17, ORB_FIRE = 0x12, ORB_WATER, ORB_AIR, ORB_EARTH, IT_TENT };
@@ -380,7 +379,7 @@ static void one_hero(int i) {
     snprintf(s, sizeof(s), "HP %d/%d  %s", hp_of(i), c->max_hp, ailment(i));
     text(&font_14, 48, 24, s, hp_of(i) * 4 < c->max_hp ? RPG_RED : RPG_GREEN);
     if (c->level >= 49) snprintf(s, sizeof(s), "Top level");
-    else snprintf(s, sizeof(s), "Next level: %lu EXP", (unsigned long)(lut_ExpToAdvance[c->level] > e ? lut_ExpToAdvance[c->level] - e : 0));
+    else snprintf(s, sizeof(s), "Next: %lu EXP", (unsigned long)(lut_ExpToAdvance[c->level] > e ? lut_ExpToAdvance[c->level] - e : 0));
     text_r(&font_11, 312, 27, s, RPG_GREY);
     const struct { const char* n; int v; } st[9] = {
         { "Strength", c->str }, { "Agility", c->agil }, { "Intellect", c->intel }, { "Vitality", c->vit }, { "Luck", c->luck },
@@ -475,15 +474,15 @@ static void page_save(const PanelInfo* p) {
     char s[64];
     text(&font_18, 8, 3, "Final Fantasy", RPG_YELLOW);
     text_r(&font_11, 312, 9, p->version, RPG_GREY);
-    button(8, 30, 149, 60, 70, 160, 60, &font_18, "Save", 0);
-    button(163, 30, 149, 60, 45, 150, 175, &font_18, "Load", 0);
+    button(8, 30, 149, 60, BTN, &font_18, "Save", 0);
+    button(163, 30, 149, 60, BTN, &font_18, "Load", 0);
     for (int i = 0; i < 3; i++) {
         snprintf(s, sizeof(s), "Slot %d: %s", i + 1, p->slot_state[i] == STATE_OK ? "saved" : p->slot_state[i] == STATE_NONE ? "empty" : "can't load");
-        if (i == p->slot) button(8 + i * 103, 97, 98, 34, 205, 140, 35, &font_11, s, 0);
-        else button(8 + i * 103, 97, 98, 34, 60, 64, 88, &font_11, s, 0);
+        if (i == p->slot) button(8 + i * 103, 97, 98, 34, BTN_ON, &font_11, s, 0);
+        else button(8 + i * 103, 97, 98, 34, BTN, &font_11, s, 0);
     }
     snprintf(s, sizeof(s), "Screen size: %s", p->size_name);
-    button(8, 138, 304, 44, 50, 95, 195, &font_14, s, 0);
+    button(8, 138, 304, 44, BTN, &font_14, s, 0);
     text_r(&font_11, 312, 190, "START: skip talk", RPG_GREY);
 }
 
@@ -506,11 +505,11 @@ void Panel_Draw(uint16_t* rgb565, const PanelInfo* p) {
     fill(0, PANEL_H, 320, 34, rgb(8, 10, 24));
     fill(0, PANEL_H, 320, 1, COL_EDGE);
     for (int i = 0; i < PAGE_COUNT; i++)
-        if (i == p->page) button(2 + i * 85, 209, 83, 29, 205, 140, 35, &font_14, tab[i], 0);
-        else button(2 + i * 85, 209, 83, 29, 52, 58, 92, &font_14, tab[i], 0);
+        if (i == p->page) button(2 + i * 85, 209, 83, 29, BTN_ON, &font_14, tab[i], 0);
+        else button(2 + i * 85, 209, 83, 29, BTN, &font_14, tab[i], 0);
     snprintf(s, sizeof(s), p->skip ? "Skip" : "%dx", p->speed);
-    if (p->speed > 1 || p->skip) button(258, 209, 60, 29, 190, 70, 60, &font_14, s, 0);
-    else button(258, 209, 60, 29, 60, 100, 70, &font_14, s, 0);
+    if (p->speed > 1 || p->skip) button(258, 209, 60, 29, BTN_ON, &font_14, s, 0);
+    else button(258, 209, 60, 29, BTN, &font_14, s, 0);
     if (p->note) {
         int w = text_w(&font_14, p->note) + 28;
         frame((320 - w) / 2, 84, w, 30);

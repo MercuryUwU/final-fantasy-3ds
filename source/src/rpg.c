@@ -89,7 +89,7 @@ static void red_dot(int x, int y, int beat, void (*px)(int, int, u16)) {        
 static void anywhere(int x, int y, u16 c) { bpix(x, y, c); }
 void rpg_next(const char *what, const char *where) {
     if (!what[0]) return;
-    u16 e = COL_GOLD; int y = RPG_MY + RPG_MH + 1, h = PANEL_H - y;
+    u16 e = COL_EDGE; int y = RPG_MY + RPG_MH + 1, h = PANEL_H - y;
     fill(0, y, RPG_MW, h, e); fill(1, y + 1, RPG_MW - 2, h - 2, COL_NEXT);
     red_dot(11, y + 23, 1, anywhere);
     text(&font_11, 22, y + 1, "NEXT", RPG_YELLOW);
