@@ -13,7 +13,7 @@ Donations are very much appreciated, but never required: ☕ [ko-fi.com/mercuryu
 
 ## Download
 
-- [Download 1.1 (.zip)](downloads/FinalFantasy-3DS-v1.1.zip): `.cia` for FBI and `.3dsx` for the Homebrew Launcher.
+- [Download 1.1 (.zip)](https://github.com/MercuryUwU/final-fantasy-3ds/raw/main/downloads/FinalFantasy-3DS-v1.1.zip): `.cia` for FBI and `.3dsx` for the Homebrew Launcher.
 
 **No ROM is included.** You need your own copy: Final Fantasy (USA) for the NES, 256 KB, sha1 without the 16-byte header `c9cfbf5455085e198dce039298b083cd6fc88bce`.
 
