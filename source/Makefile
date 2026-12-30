@@ -5,7 +5,7 @@ export DEVKITARM ?= $(DEVKITPRO)/devkitARM
 FF1 ?= ../ff1-recomp
 MAKEROM ?= makerom
 BANNERTOOL ?= bannertool
-VERSION := v1.0
+VERSION := v1.1
 # In save states, with the hash of the game code (game.o): slots load in any version whose
 # game code is the same.  Change it only when old slots must stop loading anyway.
 STATE_ID := v0.1
@@ -25,7 +25,8 @@ GAME_SRC := $(filter-out $(addprefix $(FF1)/src/,main.c audio.c input.c ff1core.
 	apu.c rom.c romdata.c romdata_storage.c save.c),$(wildcard $(FF1)/src/*.c))
 GAME_OBJ := $(OUT)/state_begin.o $(patsubst $(FF1)/src/%.c,$(OUT)/ff1_%.o,$(GAME_SRC)) \
 	$(OUT)/apu_fast.o $(OUT)/context.o $(OUT)/state_end.o
-OTHER := $(OUT)/ff1_rom.o $(OUT)/ff1_romdata.o $(OUT)/ff1_romdata_storage.o $(OUT)/ff1_save.o $(OUT)/state.o $(OUT)/video.o $(OUT)/panel.o
+OTHER := $(OUT)/ff1_rom.o $(OUT)/ff1_romdata.o $(OUT)/ff1_romdata_storage.o $(OUT)/ff1_save.o $(OUT)/state.o $(OUT)/video.o $(OUT)/panel.o \
+	$(OUT)/guide.o $(OUT)/skip.o $(OUT)/draw.o $(OUT)/rpg.o $(OUT)/font.o
 
 all: $(NAME).cia $(NAME).3dsx
 
@@ -43,6 +44,7 @@ $(OUT)/game_named.o: $(OUT)/game.o
 	$(OBJCOPY) --redefine-sym M=ff_menu --redefine-sym S=ff_shop $< $@
 $(OUT)/game_pub.o: $(OUT)/game_named.o
 	$(OBJCOPY) $(foreach s,ff_menu ff_shop g_chr g_save g_bank00 g_bank_maps,--globalize-symbol=$(s)) $< $@
+$(OUT)/panel.o $(OUT)/draw.o $(OUT)/rpg.o $(OUT)/guide.o $(OUT)/main_3ds.o $(OUT)/skip.o: $(wildcard src/*.h) Makefile
 $(OUT)/build_id.h: $(OUT)/game.o
 	echo "#define BUILD_ID \"$(STATE_ID)-$$(sha1sum $< | cut -c1-12)\"" > $@
 $(OUT)/state.o $(OUT)/main_3ds.o: CFLAGS += -include $(OUT)/build_id.h -DVERSION=\"$(VERSION)\"

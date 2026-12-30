@@ -19,10 +19,12 @@
 #include "game.h"
 #include "input.h"
 #include "overworld_map.h"
+#include "guide.h"
 #include "panel.h"
 #include "ppu.h"
 #include "rom.h"
 #include "romdata.h"
+#include "skip.h"
 #include "state.h"
 #include "video.h"
 
@@ -125,7 +127,7 @@ static RomStatus find_rom(void) {
 
 /* ---------------------------------------------------------------- settings */
 enum { SIZE_PIXEL, SIZE_TV, SIZE_FULL, SIZE_COUNT };
-static const char* const size_name[SIZE_COUNT] = { "Original size", "TV shape", "Full screen" };
+static const char* const size_name[SIZE_COUNT] = { "Original", "TV shape", "Full" };
 static int size_mode;
 
 static void settings_load(void) {
@@ -134,10 +136,8 @@ static void settings_load(void) {
     int a = 0, b = 0, c = 0, d = 0, e = 0;      /* (v0.3 and older wrote only the first three) */
     if (fscanf(f, "size %d slot %d fast %d page %d zoom %d", &a, &b, &c, &d, &e) >= 2 && a >= 0 && a < SIZE_COUNT && b >= 0 && b < 3) {
         size_mode = a;
-        panel.slot = b;
         panel.speed = c > 0 && c < panel.speed_max ? c + 1 : 1;
-        /* (d, the page v0.4 was left on, is not used: the panel always opens on the map) */
-        panel.zoom = e == 1;
+        (void)d; (void)e;       /* (b, d, e: the slot, page and zoom older versions were left on; it always opens on slot 1 and the map) */
     }
     fclose(f);
 }
@@ -145,7 +145,7 @@ static void settings_load(void) {
 static void settings_save(void) {
     FILE* f = fopen(DIR_BASE "/settings.txt", "w");
     if (!f) return;
-    fprintf(f, "size %d slot %d fast %d page %d zoom %d\n", size_mode, panel.slot, panel.speed - 1, PAGE_MAP, panel.zoom);
+    fprintf(f, "size %d slot %d fast %d page %d zoom %d\n", size_mode, 0, panel.speed - 1, 0, 0);
     fclose(f);
 }
 
@@ -208,18 +208,18 @@ static void touch(touchPosition t) {
     settings_save();
 }
 
-/* The panel's picture for the GPU: 320x240 in a 512x256 texture, in 8x8 tiles. */
+/* The panel's picture (turned, see panel.h) for the GPU: 320x240 in a 512x256 texture, in 8x8 tiles. */
 static void panel_convert(const u16* src, u16* tex) {
     static u8 order[64];
     if (!order[63])
-        for (int i = 0; i < 64; i++)
-            order[i] = (i & 1) | (i >> 3 & 1) << 1 | (i >> 1 & 1) << 2 | (i >> 4 & 1) << 3 | (i >> 2 & 1) << 4 | (i >> 5 & 1) << 5;
-    for (int ty = 0; ty < PANEL_H / 8; ty++)
-        for (int tx = 0; tx < PANEL_W / 8; tx++) {
-            const u16* s = src + ty * 8 * PANEL_W + tx * 8;
+        for (int i = 0; i < 64; i++)            /* i: x * 8 + y */
+            order[i] = (i >> 3 & 1) | (i & 1) << 1 | (i >> 4 & 1) << 2 | (i >> 1 & 1) << 3 | (i >> 5 & 1) << 4 | (i >> 2 & 1) << 5;
+    for (int tx = 0; tx < PANEL_W / 8; tx++)
+        for (int ty = 0; ty < 240 / 8; ty++) {
+            const u16* s = src + tx * 8 * 240 + 239 - ty * 8;
             u16* d = tex + (ty * 64 + tx) * 64;
-            for (int y = 0; y < 8; y++, s += PANEL_W)
-                for (int x = 0; x < 8; x++) d[order[y * 8 + x]] = s[x];
+            for (int x = 0; x < 8; x++, s += 240)
+                for (int y = 0; y < 8; y++) d[order[x * 8 + y]] = s[-y];
         }
 }
 
@@ -249,16 +249,19 @@ static uint8_t read_buttons(void) {
 }
 
 static void frame_logic(void) {
-    if (panel.speed > 1) {              /* faster: more game frames, without their sound, so the music keeps its pace */
-        InputState same = { input.held, 0, 0 };
-        Game_SetMusicHold(1);
-        for (int i = 0; i < panel.speed - 1; i++) Game_Update(ctx, &same);
-        Game_SetMusicHold(0);
-    }
-    uint8_t held = read_buttons(), changed = held ^ input.held;
+    static uint8_t last;                /* the player's own buttons */
+    uint8_t held = read_buttons(), changed = held ^ last;
     input.pressed = changed & held;
     input.released = changed & ~held;
-    input.held = held;
+    input.held = last = held;
+    int skip = Skip_Buttons(&input), speed = skip ? 4 : panel.speed;
+    if (skip != panel.skip) { panel.skip = skip; redraw = 1; }
+    if (speed > 1) {                    /* faster: more game frames, without their sound, so the music keeps its pace */
+        InputState same = { input.held, 0, 0 };
+        if (!skip) Game_SetMusicHold(1);        /* (a skipped talk's jingle has to end, though) */
+        for (int i = 0; i < speed - 1; i++) Game_Update(ctx, &same);
+        Game_SetMusicHold(0);
+    }
     Game_Update(ctx, &input);
     sound_frame();
 }
@@ -320,19 +323,20 @@ int main(void) {
         memset(tex[i].data, 0, tex[i].size);
     }
     static C3D_Tex ptex[2];             /* the touch screen's, drawn anew a few times a second */
-    static u16 pfb[PANEL_W * PANEL_H];
+    static u16 pfb[PANEL_W * 240];
     int pcur = 0, page_age = 0;
     for (int i = 0; i < 2; i++) {
         if (!C3D_TexInit(&ptex[i], 512, 256, GPU_RGB565)) { logmsg("no texture memory"); goto out; }
         memset(ptex[i].data, 0, ptex[i].size);
         C3D_TexSetFilter(&ptex[i], GPU_NEAREST, GPU_NEAREST);
     }
-    static const Tex3DS_SubTexture psub = { PANEL_W, PANEL_H, 0.0f, 1.0f, PANEL_W / 512.0f, 1.0f - PANEL_H / 256.0f };
+    static const Tex3DS_SubTexture psub = { PANEL_W, 240, 0.0f, 1.0f, PANEL_W / 512.0f, 1.0f - 240 / 256.0f };
     redraw = 1;
     static const Tex3DS_SubTexture sub = { 256, 240, 0.0f, 1.0f, 1.0f, 1.0f - 240.0f / 256.0f };
 
     u32 last = C3D_FrameCounter(0), shown = 0, late = 0, report = 1800;
-    u64 busy = 0, worst = 0, worst_page = 0;
+    u64 busy = 0, worst = 0, worst_page = 0, pages = 0;
+    u32 npages = 0;
     while (aptMainLoop()) {
         hidScanInput();
         u32 down = hidKeysDown();
@@ -358,6 +362,7 @@ int main(void) {
         if (steps > 3) steps = 3;
         u64 t0 = svcGetSystemTick();
         while (steps--) frame_logic();
+        Guide_Step(700);
         Game_Draw(ctx);
         cur ^= 1;
         Video_Convert(tex[cur].data);
@@ -372,6 +377,8 @@ int main(void) {
             panel_convert(pfb, ptex[pcur].data);
             C3D_TexFlush(&ptex[pcur]);
             t1 = svcGetSystemTick() - t1;
+            pages += t1;
+            npages++;
             if (t1 > worst_page) worst_page = t1;
         }
         u64 spent = svcGetSystemTick() - t0;
@@ -392,10 +399,11 @@ int main(void) {
         C3D_FrameEnd(0);
 
         if (++shown == report) {        /* after 30 s, then every 5 minutes: writing to the SD card takes time */
-            logmsg("avg %.2f ms, worst %.2f ms of 16.7 per frame (touch screen %.2f); %lu late frames",
+            logmsg("avg %.2f ms, worst %.2f ms of 16.7 per frame (touch screen %.2f, worst %.2f); %lu late frames",
                    busy / (double)report / CPU_TICKS_PER_MSEC, worst / CPU_TICKS_PER_MSEC,
-                   worst_page / CPU_TICKS_PER_MSEC, late);
-            busy = worst = worst_page = 0;
+                   npages ? pages / (double)npages / CPU_TICKS_PER_MSEC : 0, worst_page / CPU_TICKS_PER_MSEC, late);
+            busy = worst = worst_page = pages = 0;
+            npages = 0;
             shown = 1;
             report = 18000;
             late = 0;

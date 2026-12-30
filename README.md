@@ -1,6 +1,6 @@
 # Final Fantasy for 3DS
 
-> **Version 1.0.** Tested on a New 3DS.
+> **Version 1.1.** Not tried on a real console yet; tested in an emulator.
 
 The NES game, recompiled to run directly on the New 3DS. It is not an emulator. 
 
@@ -13,7 +13,7 @@ Donations are very much appreciated, but never required: ☕ [ko-fi.com/mercuryu
 
 ## Download
 
-- [Download 1.0 (.zip)](downloads/FinalFantasy-3DS-v1.0.zip): `.cia` for FBI and `.3dsx` for the Homebrew Launcher.
+- [Download 1.1 (.zip)](downloads/FinalFantasy-3DS-v1.1.zip): `.cia` for FBI and `.3dsx` for the Homebrew Launcher.
 
 **No ROM is included.** You need your own copy: Final Fantasy (USA) for the NES, 256 KB, sha1 without the 16-byte header `c9cfbf5455085e198dce039298b083cd6fc88bce`.
 
@@ -23,6 +23,14 @@ Your New 3DS, New 3DS XL or New 2DS XL needs custom firmware (Luma3DS).
 1. Unzip the download.
 2. Put your ROM (any file name) in `/3ds/FinalFantasy/` on the SD card.
 3. Install `FinalFantasy.cia` with FBI, or start `FinalFantasy.3dsx` from the Homebrew Launcher.
+
+## New in 1.1
+
+- New bottom screen: the map with the party beside it, what to do next, and one red dot where to go (the door, the stairs or the person).
+- Battles show every enemy's HP in place of the map.
+- START skips dialogue. In menus and on the map it is the normal START.
+- It always opens on slot 1. Save and Load slots from older versions still work.
+- The icon is the game's cover.
 
 ## New in 1.0
 
@@ -38,9 +46,10 @@ Your New 3DS, New 3DS XL or New 2DS XL needs custom firmware (Luma3DS).
 | D-Pad or Circle Pad | D-Pad |
 | A / B / START / SELECT | the same |
 | X | Speed 1x, 2x, 3x, 4x |
+| START during a talk | Skip it |
 | L / R | Screen size |
 
-Bottom screen: Map, Party, Items and Save pages. Touch the map to zoom, or a character for stats and spells.
+Bottom screen: Map, Items, Save and the speed. Touch the map to see all of it, or a character for stats, equipment and spells.
 
 ## Report a bug
 
@@ -71,7 +80,8 @@ See [source/BUILD.txt](source/BUILD.txt). It needs your own ROM. Code made from 
 - 3DS port and testing: [MercuryUwU](https://github.com/MercuryUwU)
 - [ff1-recomp](https://github.com/dr-pepper-408/ff1-recomp) by dr-pepper-408 (MIT)
 - [devkitPro](https://github.com/devkitPro), libctru and citro2d
-- Icon and banner: original artwork made for this project
+- Icon and banner: made from the game's cover
+- Bottom screen font: DejaVu Sans Bold (Bitstream Vera licence)
 
 License: MIT (see LICENSE), following ff1-recomp. Other licenses are in [licenses](licenses).
 
